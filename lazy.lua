@@ -37,7 +37,7 @@ return {
           jumpBot = "]",
         },
       },
-      provider_selector = function(bufnr, filetype, buftype)
+      provider_selector = function(_bufnr, _filetype, _buftype)
         return { "treesitter", "indent" }
       end,
     },
@@ -111,8 +111,8 @@ return {
           curWidth = curWidth + chunkWidth
         end
         if vim.g.lazy_ufo_recipe_enable_align_suffix then
-          local targetWidth = vim.g.lazy_ufo_recipe_align_suffix_target_width or vim.o.textwidth
-          local rAlignAppndx = math.max(math.min(targetWidth, width - 1) - curWidth - sufWidth, 0)
+          local alignWidth = vim.g.lazy_ufo_recipe_align_suffix_target_width or vim.o.textwidth
+          local rAlignAppndx = math.max(math.min(alignWidth, width - 1) - curWidth - sufWidth, 0)
           suffix = (" "):rep(rAlignAppndx) .. suffix
         end
         table.insert(newVirtText, { suffix, "MoreMsg" })
