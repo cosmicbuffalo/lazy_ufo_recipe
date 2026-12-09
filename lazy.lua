@@ -75,19 +75,25 @@ return {
         end
         local showNextLine = vim.g.lazy_ufo_recipe_enable_next_line_virt_text
           and (isOnlyCurlyBrace or (foldedLines - blankLineCount) <= 2)
-        if showNextLine and nextLineText then
+        -- The next line is only shown when it isn't also the last line, which is added below.
+        -- Empty lines have no virt text chunks, so check before touching the first one.
+        if showNextLine and nextLineLnum < endLnum then
           local nextLineVirtText = ctx.get_fold_virt_text(nextLineLnum)
-          nextLineVirtText[1][1] = nextLineVirtText[1][1]:gsub("^%s+", " ")
-          vim.list_extend(virtText, nextLineVirtText)
+          if nextLineVirtText[1] then
+            nextLineVirtText[1][1] = nextLineVirtText[1][1]:gsub("^%s*", " ")
+            vim.list_extend(virtText, nextLineVirtText)
+          end
         end
 
         local lastLineVirtText = ctx.get_fold_virt_text(endLnum)
-        if not vim.g.lazy_ufo_recipe_enable_next_line_virt_text or foldedLines - blankLineCount > 2 then
-          lastLineVirtText[1][1] = lastLineVirtText[1][1]:gsub("^%s*", " ... ")
-        else
-          lastLineVirtText[1][1] = lastLineVirtText[1][1]:gsub("^%s*", " ")
+        if lastLineVirtText[1] then
+          if not vim.g.lazy_ufo_recipe_enable_next_line_virt_text or foldedLines - blankLineCount > 2 then
+            lastLineVirtText[1][1] = lastLineVirtText[1][1]:gsub("^%s*", " ... ")
+          else
+            lastLineVirtText[1][1] = lastLineVirtText[1][1]:gsub("^%s*", " ")
+          end
+          vim.list_extend(virtText, lastLineVirtText)
         end
-        vim.list_extend(virtText, lastLineVirtText)
 
         local suffix = (" 󰁂 %d %d%%"):format(foldedLines, foldedLines / totalLines * 100)
         local sufWidth = vim.fn.strdisplaywidth(suffix)
@@ -123,7 +129,7 @@ return {
       local ufo = require("ufo")
       ufo.setup(opts)
 
-      function fold_at_indent_level()
+      local function fold_at_indent_level()
         local bufnr = vim.api.nvim_get_current_buf()
         local current_line = vim.fn.line(".")
         local current_indent = vim.fn.indent(current_line)
